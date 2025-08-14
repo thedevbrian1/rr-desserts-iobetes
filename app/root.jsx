@@ -1,13 +1,17 @@
 import {
   isRouteErrorResponse,
+  Link,
   Links,
   Meta,
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLoaderData,
 } from "react-router";
 
 import "./app.css";
+import { ShoppingCart } from "lucide-react";
+import { getSession } from "./.server/session";
 
 export const links = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -22,7 +26,16 @@ export const links = () => [
   },
 ];
 
+export async function loader({ request }) {
+  // console.log({ desserts });
+  let session = await getSession(request.headers.get("Cookie"));
+  let cartItems = session.get("cartItems") || [];
+  console.log({ cartItems });
+  return { cartItems };
+}
+
 export function Layout({ children }) {
+  let { cartItems } = useLoaderData();
   return (
     <html lang="en">
       <head>
@@ -32,6 +45,17 @@ export function Layout({ children }) {
         <Links />
       </head>
       <body>
+        <nav className="flex justify-between items-center px-6 py-4 lg:py-8 max-w-5xl mx-auto">
+          <Link to="/">Logo</Link>
+          <div className="relative">
+            <Link to="/cart">
+              <ShoppingCart />
+            </Link>
+            <span className="bg-orange-500 w-8 h-8 rounded-full grid place-items-center absolute -top-6 -right-4">
+              {cartItems.length}
+            </span>
+          </div>
+        </nav>
         {children}
         <ScrollRestoration />
         <Scripts />
