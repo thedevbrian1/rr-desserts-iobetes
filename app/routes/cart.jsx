@@ -1,7 +1,8 @@
-import { X } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import { commitSession, getSession } from "../.server/session";
 import { desserts } from "../desserts";
-import { data, Form } from "react-router";
+import { data, Form, Link } from "react-router";
+import { EmptyCart } from "../components/Icon";
 
 export async function loader({ request }) {
   let session = await getSession(request.headers.get("Cookie"));
@@ -59,18 +60,34 @@ export default function Cart({ loaderData }) {
         <h1 className="text-4xl font-bold">Cart</h1>
         <span className="text-2xl">({cartProducts.length})</span>
       </div>
-      <ul className="space-y-4 mt-8">
-        {cartProducts.map((item) => (
-          <li key={item.id}>
-            <CartItem
-              name={item.name}
-              imageSrc={item.image.thumbnail}
-              quantity={item.quantity}
-              id={item.id}
-            />
-          </li>
-        ))}
-      </ul>
+      {cartProducts.length === 0 ? (
+        <div className="flex flex-col items-center gap-8 mt-8">
+          <div className="w-60">
+            <EmptyCart />
+          </div>
+          <p>Cart is empty</p>
+          <Link
+            to="/"
+            className="px-6 py-3 rounded-lg bg-orange-500 hover:bg-orange-700 active:scale-[.97] transition ease-in-out duration-300 flex items-center gap-2 max-w-fit"
+          >
+            <ArrowLeft />
+            Continue shopping
+          </Link>
+        </div>
+      ) : (
+        <ul className="space-y-4 mt-8">
+          {cartProducts.map((item) => (
+            <li key={item.id}>
+              <CartItem
+                name={item.name}
+                imageSrc={item.image.thumbnail}
+                quantity={item.quantity}
+                id={item.id}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   );
 }
