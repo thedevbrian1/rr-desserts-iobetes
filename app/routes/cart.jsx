@@ -32,15 +32,37 @@ export async function action({ request }) {
 
   let formData = await request.formData();
   let id = formData.get("id");
+  let action = formData.get("_action");
+
+  console.log({ action, id });
 
   let cartItems = session.get("cartItems") || [];
 
-  //   Get the index of the item from cartItems that matches the id
-  let index = cartItems.findIndex((item) => Number(item.id) === Number(id));
+  switch (action) {
+    case "alter-quantity": {
+      let quantity = formData.get("quantity");
+      console.log({ quantity });
 
-  //   Delete the item that matches the index
-  cartItems.splice(index, 1);
-  session.set("cartItems", cartItems);
+      // Get the element from cartItems that matches the id
+
+      let matchedItem = cartItems.find(
+        (item) => Number(item.id) === Number(id)
+      );
+      console.log({ matchedItem });
+      // Update the element's quantity
+      // Set the new value in the session
+      break;
+    }
+    case "delete": {
+      //   Get the index of the item from cartItems that matches the id
+      let index = cartItems.findIndex((item) => Number(item.id) === Number(id));
+
+      //   Delete the item that matches the index
+      cartItems.splice(index, 1);
+      session.set("cartItems", cartItems);
+      break;
+    }
+  }
 
   return data(
     { ok: true },
@@ -98,14 +120,28 @@ function CartItem({ name, imageSrc, quantity, id }) {
       <div className="flex gap-4 items-cente">
         <div className="order-1">
           <h2>{name}</h2>
-          <div className="flex gap-2 items-center mt-4">
-            <button className="bg-gray-600 hover:bg-gray-800 active:scale-[.97] transition ease-in-out duration-300 px-6 py-2">
-              -
-            </button>
-            <span>{quantity}</span>
-            <button className="bg-gray-600 hover:bg-gray-800 active:scale-[.97] transition ease-in-out duration-300  px-6 py-2">
-              +
-            </button>
+          <div className="mt-4">
+            <Form method="post" className="flex gap-2 items-center">
+              <input type="hidden" name="id" value={id} />
+              <input type="hidden" name="_action" value="alter-quantity" />
+              <button
+                name="quantity"
+                value={Number(quantity) - 1}
+                className="bg-gray-600 hover:bg-gray-800 active:scale-[.97] transition ease-in-out duration-300 px-6 py-2"
+              >
+                -
+              </button>
+
+              <span>{quantity}</span>
+
+              <button
+                name="quantity"
+                value={Number(quantity) + 1}
+                className="bg-gray-600 hover:bg-gray-800 active:scale-[.97] transition ease-in-out duration-300  px-6 py-2"
+              >
+                +
+              </button>
+            </Form>
           </div>
         </div>
         <div>
@@ -115,6 +151,7 @@ function CartItem({ name, imageSrc, quantity, id }) {
 
       <Form method="post">
         <input type="hidden" name="id" value={id} />
+        <input type="hidden" name="_action" value="delete" />
         <button type="submit" className="order-2">
           <X className="text-red-500 hover:text-red-700 active:scale-[.97] transition ease-in-out duration-300" />
         </button>
