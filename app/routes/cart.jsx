@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
-import { getSession } from "../.server/session";
+import { commitSession, getSession } from "../.server/session";
 import { desserts } from "../desserts";
+import { data, Form } from "react-router";
 
 export async function loader({ request }) {
   let session = await getSession(request.headers.get("Cookie"));
@@ -20,15 +21,40 @@ export async function loader({ request }) {
     return matchedProductWithQuantity;
   });
 
-  console.log({ cartProducts });
+  //   console.log({ cartProducts });
 
   return { cartProducts };
+}
+
+export async function action({ request }) {
+  let session = await getSession(request.headers.get("Cookie"));
+
+  let formData = await request.formData();
+  let id = formData.get("id");
+
+  let cartItems = session.get("cartItems") || [];
+
+  //   Get the index of the item from cartItems that matches the id
+  let index = cartItems.findIndex((item) => Number(item.id) === Number(id));
+
+  //   Delete the item that matches the index
+  cartItems.splice(index, 1);
+  session.set("cartItems", cartItems);
+
+  return data(
+    { ok: true },
+    {
+      headers: {
+        "Set-Cookie": await commitSession(session),
+      },
+    }
+  );
 }
 
 export default function Cart({ loaderData }) {
   let { cartProducts } = loaderData;
   return (
-    <main className="px-6 max-w-5xl mx-auto mt-20">
+    <main className="px-6 max-w-5xl mx-auto mt-36">
       <div className="flex gap-4 items-center">
         <h1 className="text-4xl font-bold">Cart</h1>
         <span className="text-2xl">({cartProducts.length})</span>
@@ -40,6 +66,7 @@ export default function Cart({ loaderData }) {
               name={item.name}
               imageSrc={item.image.thumbnail}
               quantity={item.quantity}
+              id={item.id}
             />
           </li>
         ))}
@@ -48,7 +75,7 @@ export default function Cart({ loaderData }) {
   );
 }
 
-function CartItem({ name, imageSrc, quantity }) {
+function CartItem({ name, imageSrc, quantity, id }) {
   return (
     <div className="flex gap-4 items-center justify-between border border-gray-500 p-4 rounded-lg lg:max-w-2xl">
       <div className="flex gap-4 items-cente">
@@ -69,9 +96,12 @@ function CartItem({ name, imageSrc, quantity }) {
         </div>
       </div>
 
-      <button className="order-2">
-        <X className="text-red-500 hover:text-red-700 active:scale-[.97] transition ease-in-out duration-300" />
-      </button>
+      <Form method="post">
+        <input type="hidden" name="id" value={id} />
+        <button type="submit" className="order-2">
+          <X className="text-red-500 hover:text-red-700 active:scale-[.97] transition ease-in-out duration-300" />
+        </button>
+      </Form>
     </div>
   );
 }

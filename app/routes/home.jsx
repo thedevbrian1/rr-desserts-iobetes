@@ -66,7 +66,7 @@ export async function action({ request }) {
 export default function Home({ loaderData }) {
   let { desserts } = loaderData;
   return (
-    <main className="px-6 max-w-5xl mx-auto mt-20">
+    <main className="px-6 max-w-5xl mx-auto mt-36">
       <h1 className="text-4xl font-bold">Desserts</h1>
       <ul className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {desserts.map((item) => (

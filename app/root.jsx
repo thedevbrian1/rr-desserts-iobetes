@@ -30,7 +30,7 @@ export async function loader({ request }) {
   // console.log({ desserts });
   let session = await getSession(request.headers.get("Cookie"));
   let cartItems = session.get("cartItems") || [];
-  console.log({ cartItems });
+  // console.log({ cartItems });
   return { cartItems };
 }
 
@@ -45,7 +45,7 @@ export function Layout({ children }) {
         <Links />
       </head>
       <body>
-        <nav className="flex justify-between items-center px-6 py-4 lg:py-8 max-w-5xl mx-auto">
+        <nav className="flex justify-between items-center px-6 py-4 lg:py-8 max-w-5xl mx-auto fixed top-0 right-0 left-0 bg-slate-700 z-10 rounded-lg">
           <Link to="/">Logo</Link>
           <div className="relative">
             <Link to="/cart">
