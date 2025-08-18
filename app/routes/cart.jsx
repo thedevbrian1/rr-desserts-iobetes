@@ -22,8 +22,6 @@ export async function loader({ request }) {
     return matchedProductWithQuantity;
   });
 
-  //   console.log({ cartProducts });
-
   return { cartProducts };
 }
 
@@ -34,8 +32,6 @@ export async function action({ request }) {
   let id = formData.get("id");
   let action = formData.get("_action");
 
-  console.log({ action, id });
-
   let cartItems = session.get("cartItems") || [];
 
   switch (action) {
@@ -43,15 +39,36 @@ export async function action({ request }) {
       let quantity = formData.get("quantity");
       console.log({ quantity });
 
+      if (Number(quantity) <= 0) {
+        return;
+      }
+
       // Get the element from cartItems that matches the id
 
       let matchedItem = cartItems.find(
         (item) => Number(item.id) === Number(id)
       );
-      console.log({ matchedItem });
       // Update the element's quantity
       // Set the new value in the session
-      break;
+
+      matchedItem.quantity = Number(quantity);
+
+      let matchedItemIndex = cartItems.findIndex(
+        (item) => Number(item.id) === Number(id)
+      );
+
+      cartItems.splice(matchedItemIndex, 1, matchedItem);
+
+      session.set("cartItems", cartItems);
+
+      return data(
+        { ok: true },
+        {
+          headers: {
+            "Set-Cookie": await commitSession(session),
+          },
+        }
+      );
     }
     case "delete": {
       //   Get the index of the item from cartItems that matches the id
