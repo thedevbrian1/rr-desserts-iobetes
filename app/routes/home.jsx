@@ -1,6 +1,7 @@
 import { data, Form } from "react-router";
-import { desserts } from "../desserts";
 import { commitSession, getSession } from "../.server/session";
+import { EmptyCart } from "../components/Icon";
+import { getDesserts } from "../models/desserts";
 
 export function meta() {
   return [
@@ -10,22 +11,10 @@ export function meta() {
 }
 
 export async function loader({ request }) {
-  // console.log({ desserts });
-  // let session = await getSession(request.headers.get("Cookie"));
-  // let cartItems = session.get("cartItems") || [];
-  // console.log({ cartItems });
+  let desserts = await getDesserts();
+
   return { desserts };
 }
-
-// [{
-//   id: 2,
-//   quantity: 1
-// },
-// {
-//   id: 4,
-//   quantity: 1
-// },
-// ]
 
 export async function action({ request }) {
   // Retrieve session and form data
@@ -68,19 +57,35 @@ export default function Home({ loaderData }) {
   return (
     <main className="px-6 max-w-5xl mx-auto mt-36">
       <h1 className="text-4xl font-bold">Desserts</h1>
-      <ul className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {desserts.map((item) => (
-          <li key={item.id}>
-            <Dessert
-              name={item.name}
-              category={item.category}
-              price={item.price}
-              imageSrc={item.image.mobile}
-              id={item.id}
-            />
-          </li>
-        ))}
-      </ul>
+      {desserts.length === 0 ? (
+        <div className="flex flex-col items-center gap-8 mt-8">
+          <div className="w-60">
+            <EmptyCart />
+          </div>
+          <p>No items</p>
+          {/* <Link
+            to="/"
+            className="px-6 py-3 rounded-lg bg-orange-500 hover:bg-orange-700 active:scale-[.97] transition ease-in-out duration-300 flex items-center gap-2 max-w-fit"
+          >
+            <ArrowLeft />
+            Continue shopping
+          </Link> */}
+        </div>
+      ) : (
+        <ul className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {desserts.map((item) => (
+            <li key={item.id}>
+              <Dessert
+                name={item.name}
+                category={item.category}
+                price={item.price}
+                imageSrc={item.imageSrc}
+                id={item.id}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   );
 }
@@ -96,7 +101,11 @@ function Dessert({ name, category, price, imageSrc, id }) {
         <p className="text-orange-400">${price}</p>
       </div>
       <div className="relative">
-        <img src={imageSrc} alt={`Image of ${name}`} />
+        <img
+          src={imageSrc}
+          alt={`Image of ${name}`}
+          className="h-72 w-full object-cover"
+        />
         <Form method="post">
           <input type="hidden" name="id" value={id} />
           <button className="bg-orange-500 hover:bg-orange-700 active:scale-[.97] transition ease-in-out px-6 py-3 rounded-xl absolute -bottom-6 left-1/2 -translate-x-1/2">
