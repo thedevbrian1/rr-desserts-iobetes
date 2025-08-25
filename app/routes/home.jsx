@@ -10,8 +10,14 @@ export function meta() {
   ];
 }
 
-export async function loader({ request }) {
-  let desserts = await getDesserts();
+export async function loader() {
+  let results = await getDesserts();
+  let desserts = results.map((item) => {
+    return {
+      ...item,
+      _id: item._id.toString(),
+    };
+  });
 
   return { desserts };
 }
@@ -74,13 +80,13 @@ export default function Home({ loaderData }) {
       ) : (
         <ul className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {desserts.map((item) => (
-            <li key={item.id}>
+            <li key={item._id}>
               <Dessert
                 name={item.name}
                 category={item.category}
                 price={item.price}
                 imageSrc={item.imageSrc}
-                id={item.id}
+                id={item._id}
               />
             </li>
           ))}
