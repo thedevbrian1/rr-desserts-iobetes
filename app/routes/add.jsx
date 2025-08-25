@@ -1,4 +1,4 @@
-import { Form, redirect } from "react-router";
+import { Form, redirect, useNavigation } from "react-router";
 import { FormSpacer } from "../components/FormSpacer";
 import { Input } from "../components/Input";
 import { validatePrice, validateText } from "../.server/validation";
@@ -44,6 +44,8 @@ export async function action({ request }) {
 }
 
 export default function AddProduct({ actionData }) {
+  let navigation = useNavigation();
+  let isSubmitting = navigation.state === "submitting";
   return (
     <main className="px-6 max-w-2xl mx-auto mt-36">
       <h1 className="text-4xl font-bold">Add product</h1>
@@ -85,7 +87,7 @@ export default function AddProduct({ actionData }) {
         </FormSpacer>
 
         <button className="bg-green-500 hover:bg-green-700 active:scale-[.97] transition ease-in-out duration-300 px-6 py-4 rounded-lg w-full">
-          Add product
+          {isSubmitting ? "Adding..." : "Add product"}
         </button>
       </Form>
     </main>
