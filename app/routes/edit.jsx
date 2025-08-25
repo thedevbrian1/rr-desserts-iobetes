@@ -1,8 +1,17 @@
 import { Form, redirect, useNavigate } from "react-router";
 import { FormSpacer } from "../components/FormSpacer";
 import { Input } from "../components/Input";
-import { getDessertById, updateDessert } from "../models/desserts";
+import {
+  deleteDessert,
+  getDessertById,
+  updateDessert,
+} from "../models/desserts";
 import { validatePrice, validateText } from "../.server/validation";
+import {
+  commitSession,
+  getSession,
+  setSuccessMessage,
+} from "../.server/session";
 
 export async function loader({ params }) {
   let { id } = params;
@@ -14,38 +23,56 @@ export async function loader({ params }) {
 export async function action({ request, params }) {
   let { id } = params;
 
+  let session = await getSession(request.headers.get("Cookie"));
   let formData = await request.formData();
 
-  let name = formData.get("name");
-  let price = formData.get("price");
-  let category = formData.get("category");
-  let imageSrc = formData.get("image-src");
+  let action = formData.get("_action");
 
-  // Validation
+  switch (action) {
+    case "edit": {
+      let name = formData.get("name");
+      let price = formData.get("price");
+      let category = formData.get("category");
+      let imageSrc = formData.get("image-src");
 
-  let fieldErrors = {
-    name: validateText(name),
-    price: validatePrice(price),
-    category: validateText(category),
-    imageSrc: validateText(imageSrc),
-  };
+      // Validation
 
-  if (Object.values(fieldErrors).some(Boolean)) {
-    return { fieldErrors };
+      let fieldErrors = {
+        name: validateText(name),
+        price: validatePrice(price),
+        category: validateText(category),
+        imageSrc: validateText(imageSrc),
+      };
+
+      if (Object.values(fieldErrors).some(Boolean)) {
+        return { fieldErrors };
+      }
+
+      //   Edit product in db
+
+      let result = await updateDessert(id, name, price, category, imageSrc);
+
+      setSuccessMessage(session, "Edited successfully!");
+
+      return redirect(`/desserts/${id}`, {
+        headers: {
+          "Set-Cookie": await commitSession(session),
+        },
+      });
+    }
+    case "delete": {
+      let result = await deleteDessert(id);
+      return redirect("/");
+    }
   }
-
-  //   Edit product in db
-
-  let result = await updateDessert(id, name, price, category, imageSrc);
-
-  return redirect(`/desserts/${id}`);
+  return null;
 }
 
 export default function EditProduct({ actionData, loaderData }) {
   let { dessert } = loaderData;
   let navigate = useNavigate();
   return (
-    <main className="px-6 max-w-2xl mx-auto mt-36">
+    <main className="px-6 max-w-2xl mx-auto mt-36 py-8">
       <button
         className="border border-orange-500 p-4 rounded-lg"
         onClick={() => navigate(-1)}
@@ -110,8 +137,22 @@ export default function EditProduct({ actionData, loaderData }) {
           ) : null}
         </FormSpacer>
 
-        <button className="bg-green-500 hover:bg-green-700 active:scale-[.97] transition ease-in-out duration-300 px-6 py-4 rounded-lg w-full">
+        <button
+          name="_action"
+          value="edit"
+          className="bg-green-500 hover:bg-green-700 active:scale-[.97] transition ease-in-out duration-300 px-6 py-4 rounded-lg w-full"
+        >
           Save
+        </button>
+      </Form>
+
+      <Form method="post" className="mt-16">
+        <button
+          name="_action"
+          value="delete"
+          className="bg-red-500 hover:bg-red-700 active:scale-[.97] transition ease-in-out duration-300 px-6 py-4 rounded-lg w-full"
+        >
+          Delete product
         </button>
       </Form>
     </main>

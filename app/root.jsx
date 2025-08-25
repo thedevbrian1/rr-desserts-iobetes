@@ -1,4 +1,5 @@
 import {
+  data,
   isRouteErrorResponse,
   Link,
   Links,
@@ -10,8 +11,10 @@ import {
 } from "react-router";
 
 import "./app.css";
+import { Toaster, toast } from "react-hot-toast";
 import { ShoppingCart } from "lucide-react";
-import { getSession } from "./.server/session";
+import { commitSession, getSession } from "./.server/session";
+import { useEffect } from "react";
 
 export const links = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -30,12 +33,38 @@ export async function loader({ request }) {
   // console.log({ desserts });
   let session = await getSession(request.headers.get("Cookie"));
   let cartItems = session.get("cartItems") || [];
+  let toastMessage = session.get("toastMessage");
   // console.log({ cartItems });
-  return { cartItems };
+  return data(
+    { cartItems, toastMessage },
+    {
+      headers: {
+        "Set-Cookie": await commitSession(session),
+      },
+    }
+  );
 }
 
 export function Layout({ children }) {
-  let { cartItems } = useLoaderData();
+  let { cartItems, toastMessage } = useLoaderData();
+
+  useEffect(() => {
+    if (!toastMessage) {
+      return;
+    }
+    const { message, type } = toastMessage;
+
+    switch (type) {
+      case "success":
+        toast.success(message);
+        break;
+      case "error":
+        toast.error(message);
+        break;
+      default:
+        throw new Error(`${type} is not handled`);
+    }
+  }, [toastMessage]);
   return (
     <html lang="en">
       <head>
@@ -57,6 +86,7 @@ export function Layout({ children }) {
           </div>
         </nav>
         {children}
+        <Toaster />
         <ScrollRestoration />
         <Scripts />
       </body>

@@ -22,3 +22,11 @@ const { getSession, commitSession, destroySession } =
   });
 
 export { getSession, commitSession, destroySession };
+
+export function setSuccessMessage(session, message) {
+  session.flash("toastMessage", { message, type: "success" });
+}
+
+export function setErrorMessage(session, message) {
+  session.flash("toastMessage", { message, type: "error" });
+}

@@ -3,8 +3,14 @@ import { FormSpacer } from "../components/FormSpacer";
 import { Input } from "../components/Input";
 import { validatePrice, validateText } from "../.server/validation";
 import { createDessert } from "../models/desserts";
+import {
+  commitSession,
+  getSession,
+  setSuccessMessage,
+} from "../.server/session";
 
 export async function action({ request }) {
+  let session = await getSession(request.headers.get("Cookie"));
   let formData = await request.formData();
   let name = formData.get("name");
   let price = formData.get("price");
@@ -26,11 +32,15 @@ export async function action({ request }) {
 
   //   Save it to the db
 
-  let result = await createDessert(name, price, category, imageSrc);
+  await createDessert(name, price, category, imageSrc);
 
-  //   TODO: Show toast message
+  setSuccessMessage(session, "Added successfully!");
 
-  return redirect("/");
+  return redirect("/", {
+    headers: {
+      "Set-Cookie": await commitSession(session),
+    },
+  });
 }
 
 export default function AddProduct({ actionData }) {

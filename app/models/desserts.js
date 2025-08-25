@@ -37,3 +37,9 @@ export async function updateDessert(id, name, price, category, imageSrc) {
     }
   );
 }
+
+export async function deleteDessert(id) {
+  return collection.deleteOne({
+    _id: ObjectId.createFromHexString(id),
+  });
+}
