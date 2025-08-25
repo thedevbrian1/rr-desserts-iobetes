@@ -1,4 +1,4 @@
-import { data, Form } from "react-router";
+import { data, Form, Link } from "react-router";
 import { commitSession, getSession } from "../.server/session";
 import { EmptyCart } from "../components/Icon";
 import { getDesserts } from "../models/desserts";
@@ -101,7 +101,11 @@ function Dessert({ name, category, price, imageSrc, id }) {
     <article className="flex flex-col gap-12">
       <div className="order-1">
         <div className="flex flex-col">
-          <h2 className="order-1 font-semibold text-lg">{name}</h2>
+          <Link to={`/desserts/${id}`}>
+            <h2 className="order-1 font-semibold text-lg hover:underline">
+              {name}
+            </h2>
+          </Link>
           <p className="text-gray-300">{category}</p>
         </div>
         <p className="text-orange-400">${price}</p>

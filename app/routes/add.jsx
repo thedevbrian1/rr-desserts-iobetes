@@ -74,7 +74,7 @@ export default function AddProduct({ actionData }) {
           ) : null}
         </FormSpacer>
 
-        <button className="bg-green-500 hover:bg-green-700 transition ease-in-out duration-300 px-6 py-4 rounded-lg w-full">
+        <button className="bg-green-500 hover:bg-green-700 active:scale-[.97] transition ease-in-out duration-300 px-6 py-4 rounded-lg w-full">
           Add product
         </button>
       </Form>
